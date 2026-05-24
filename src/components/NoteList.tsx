@@ -7,17 +7,11 @@ interface NoteListProps {
 }
 
 export function NoteList({ selectedNoteId, onSelect }: NoteListProps) {
-  const { notes, loading, error, removeNote } = useNotes();
+  const { notes, loading, deleteNote } = useNotes();
 
   if (loading) {
     return (
       <p className="text-sm text-muted-foreground text-center py-8">로딩 중...</p>
-    );
-  }
-
-  if (error) {
-    return (
-      <p className="text-sm text-destructive text-center py-8">오류: {error}</p>
     );
   }
 
@@ -38,7 +32,7 @@ export function NoteList({ selectedNoteId, onSelect }: NoteListProps) {
           note={note}
           isSelected={note.id === selectedNoteId}
           onSelect={onSelect}
-          onDelete={removeNote}
+          onDelete={deleteNote}
         />
       ))}
     </>

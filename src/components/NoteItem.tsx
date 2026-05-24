@@ -4,7 +4,7 @@ interface NoteItemProps {
   note: Note;
   isSelected: boolean;
   onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
 export function NoteItem({ note, isSelected, onSelect, onDelete }: NoteItemProps) {
@@ -24,7 +24,7 @@ export function NoteItem({ note, isSelected, onSelect, onDelete }: NoteItemProps
         <button
           onClick={(e) => {
             e.stopPropagation();
-            onDelete(note.id);
+            onDelete(note.id).catch(console.error);
           }}
           className="text-muted-foreground hover:text-destructive text-xs shrink-0 transition-colors cursor-pointer"
         >
