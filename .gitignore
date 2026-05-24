@@ -17,6 +17,9 @@ dist-ssr/
 .env.local
 .env.*.local
 
+# Local agent/tooling
+.codex/
+
 # Editor
 .vscode/*
 !.vscode/extensions.json
