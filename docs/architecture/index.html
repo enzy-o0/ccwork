@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notes App Architecture</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #d9dee7;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --api: #047857;
+        --state: #b45309;
+        --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        line-height: 1.6;
+      }
+
+      header {
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+      }
+
+      .wrap {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      .hero {
+        padding: 36px 0 28px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 30px;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        margin-bottom: 14px;
+        font-size: 20px;
+      }
+
+      h3 {
+        margin-bottom: 8px;
+        font-size: 15px;
+      }
+
+      .subtitle {
+        max-width: 760px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      main {
+        padding: 28px 0 48px;
+      }
+
+      section {
+        margin-bottom: 24px;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .summary-item {
+        min-height: 108px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fbfcfe;
+      }
+
+      .summary-item p {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .diagram {
+        overflow-x: auto;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .mermaid {
+        min-width: 760px;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #fbfcfe;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .note {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      code {
+        padding: 2px 5px;
+        border-radius: 4px;
+        background: #eef2f7;
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.92em;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      li {
+        margin: 6px 0;
+      }
+
+      @media (max-width: 860px) {
+        .wrap {
+          width: min(100% - 24px, 1180px);
+        }
+
+        .summary {
+          grid-template-columns: 1fr;
+        }
+
+        section {
+          padding: 18px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap hero">
+        <h1>Notes App 아키텍처 시각화</h1>
+        <p class="subtitle">
+          React 19, TypeScript, Vite 기반 노트 앱의 <code>src/</code> 구조를
+          컴포넌트 의존성, 상태 소유권, JSON Server API 흐름 중심으로 정리했습니다.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section>
+        <h2>구조 요약</h2>
+        <div class="summary">
+          <div class="summary-item">
+            <h3>진입점</h3>
+            <p><code>main.tsx</code>가 전역 CSS를 로드하고 <code>App</code>을 렌더링합니다.</p>
+          </div>
+          <div class="summary-item">
+            <h3>화면 조립</h3>
+            <p><code>App.tsx</code>가 선택 노트와 새 작성 모드를 소유하고 슬롯 기반 <code>Layout</code>에 화면을 주입합니다.</p>
+          </div>
+          <div class="summary-item">
+            <h3>서버 상태</h3>
+            <p><code>NotesProvider</code>가 노트 목록, 로딩 상태, CRUD 액션을 관리하고 <code>useNotes()</code>로 제공합니다.</p>
+          </div>
+          <div class="summary-item">
+            <h3>API 경계</h3>
+            <p><code>src/api/notes.ts</code>가 <code>http://localhost:3001/notes</code>와 통신합니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>컴포넌트 의존성</h2>
+        <div class="legend">
+          <span class="badge">파란색: 화면/컴포넌트</span>
+          <span class="badge">주황색: Context/상태</span>
+          <span class="badge">초록색: API/외부 데이터</span>
+        </div>
+        <div class="diagram">
+          <pre class="mermaid">
+flowchart TD
+  subgraph Entry["Entry"]
+    main["src/main.tsx"]:::component
+    css["src/index.css"]:::styleNode
+  end
+
+  subgraph Screen["Screen"]
+    App["src/App.tsx"]:::component
+    Layout["Layout"]:::component
+    NoteList["NoteList"]:::component
+    NoteEditor["NoteEditor"]:::component
+    NoteItem["NoteItem"]:::component
+  end
+
+  subgraph StateLayer["State Layer"]
+    NotesProvider["NotesProvider"]:::state
+    NotesContext["NotesContext.tsx"]:::state
+    useNotesList["useNotes for list"]:::state
+    useNotesEditor["useNotes for editor"]:::state
+  end
+
+  subgraph DataLayer["Data Layer"]
+    NotesApi["src/api/notes.ts"]:::api
+    JsonServer["JSON Server"]:::api
+    DbJson["db.json"]:::api
+    NoteTypeA["Note type"]:::dataType
+  end
+
+  main --> css
+  main --> App
+
+  App --> NotesProvider
+  App --> Layout
+  App --> NoteList
+  App --> NoteEditor
+
+  Layout --> NoteList
+  Layout --> NoteEditor
+
+  NoteList --> useNotesList
+  NoteList --> NoteItem
+  NoteItem --> NoteTypeA
+
+  NoteEditor --> useNotesEditor
+  useNotesList --> NotesContext
+  useNotesEditor --> NotesContext
+
+  NotesProvider --> NotesContext
+  NotesContext --> NotesApi
+  NotesApi --> NoteTypeA
+  NotesApi --> JsonServer
+  JsonServer --> DbJson
+
+  classDef component fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
+  classDef state fill:#fef3c7,stroke:#b45309,color:#78350f;
+  classDef api fill:#dcfce7,stroke:#047857,color:#064e3b;
+  classDef dataType fill:#f3e8ff,stroke:#7e22ce,color:#581c87;
+  classDef styleNode fill:#f1f5f9,stroke:#64748b,color:#334155;
+          </pre>
+        </div>
+        <p class="note">
+          이 그래프는 import와 실제 렌더링 관계를 함께 반영합니다. <code>Layout</code>은
+          구체 데이터를 모르고 <code>sidebar</code>, <code>main</code> 슬롯만 받습니다.
+        </p>
+      </section>
+
+      <section>
+        <h2>상태와 데이터 흐름</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+flowchart LR
+  User["User"]:::actorNode
+
+  subgraph UIState["App State"]
+    selected["selectedNoteId"]:::stateNode
+    creating["isCreating"]:::stateNode
+  end
+
+  subgraph ServerState["Provider State"]
+    notes["notes"]:::stateNode
+    loading["loading"]:::stateNode
+    actions["CRUD actions"]:::stateNode
+  end
+
+  User -->|select| NoteItem["NoteItem"]:::componentNode
+  NoteItem -->|onSelect| selected
+  selected -->|props| NoteList["NoteList"]:::componentNode
+  selected -->|props| NoteEditor["NoteEditor"]:::componentNode
+
+  User -->|new| Layout["Layout"]:::componentNode
+  Layout -->|onNewNote| creating
+  creating -->|props| NoteEditor
+
+  NoteList -->|useNotes| notes
+  NoteList -->|useNotes| loading
+  NoteList -->|delete| actions
+
+  NoteEditor -->|useNotes| notes
+  NoteEditor -->|save| actions
+  actions --> Api["notes API"]:::apiNode
+  Api -->|request| Server["JSON Server"]:::apiNode
+  Server -->|success| actions
+  actions -->|setNotes| notes
+  notes -->|render list| NoteList
+  notes -->|find selected| NoteEditor
+  NoteEditor -->|onDone| creating
+
+  classDef actorNode fill:#f8fafc,stroke:#475569,color:#0f172a;
+  classDef componentNode fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
+  classDef stateNode fill:#fef3c7,stroke:#b45309,color:#78350f;
+  classDef apiNode fill:#dcfce7,stroke:#047857,color:#064e3b;
+          </pre>
+        </div>
+        <p class="note">
+          선택 상태와 작성 모드는 <code>App.tsx</code>에 있고, 서버에서 온 노트 목록과
+          CRUD 액션은 <code>NotesProvider</code>가 소유합니다. API 성공 이후에만
+          로컬 <code>notes</code> 상태가 갱신됩니다.
+        </p>
+      </section>
+
+      <section>
+        <h2>CRUD 시퀀스</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+sequenceDiagram
+  actor User as 사용자
+  participant Layout as Layout
+  participant List as NoteList
+  participant Editor as NoteEditor
+  participant Provider as NotesProvider
+  participant Api as notes API module
+  participant Server as JSON Server
+
+  User->>Layout: 새 노트 클릭
+  Layout->>Editor: isCreating true 전달
+  User->>Editor: 제목과 내용 입력 후 저장
+  Editor->>Provider: createNote(title, content)
+  Provider->>Api: createNote(payload)
+  Api->>Server: POST /notes
+  Server-->>Api: created Note
+  Api-->>Provider: created Note
+  Provider-->>List: notes 상태 갱신
+
+  User->>List: 노트 선택
+  List->>Editor: selectedNoteId 전달
+  User->>Editor: 저장
+  Editor->>Provider: updateNote(id, updates)
+  Provider->>Api: updateNote(id, updates)
+  Api->>Server: PATCH /notes/id
+  Server-->>Provider: updated Note
+
+  User->>List: 삭제 클릭
+  List->>Provider: deleteNote(id)
+  Provider->>Api: deleteNote(id)
+  Api->>Server: DELETE /notes/id
+  Server-->>Provider: success
+  Provider-->>List: notes에서 제거
+          </pre>
+        </div>
+        <p class="note">
+          생성, 수정, 삭제는 모두 컴포넌트가 직접 <code>fetch</code>하지 않고
+          <code>NotesProvider</code> 액션을 거쳐 API 레이어로 전달됩니다.
+        </p>
+      </section>
+
+      <section>
+        <h2>모듈별 역할</h2>
+        <ul>
+          <li><code>src/main.tsx</code>: React 루트 생성, StrictMode 적용, 전역 CSS 로드</li>
+          <li><code>src/App.tsx</code>: 선택 노트 ID와 새 작성 모드 관리, 전체 화면 조립</li>
+          <li><code>src/context/NotesContext.tsx</code>: 노트 서버 상태와 CRUD 액션 제공</li>
+          <li><code>src/api/notes.ts</code>: JSON Server <code>/notes</code> API 호출 전담</li>
+          <li><code>src/components/Layout.tsx</code>: 헤더, 사이드바, 메인 영역 배치</li>
+          <li><code>src/components/NoteList.tsx</code>: 로딩/빈 목록/노트 목록 렌더링</li>
+          <li><code>src/components/NoteItem.tsx</code>: 개별 노트 카드와 삭제 액션 처리</li>
+          <li><code>src/components/NoteEditor.tsx</code>: 노트 생성/수정 입력 상태와 저장 처리</li>
+          <li><code>src/types/note.ts</code>: 공통 <code>Note</code> 타입 정의</li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        securityLevel: "loose",
+        flowchart: {
+          curve: "basis",
+          htmlLabels: true,
+          nodeSpacing: 42,
+          rankSpacing: 58
+        },
+        themeVariables: {
+          fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+          primaryBorderColor: "#2563eb",
+          lineColor: "#64748b",
+          textColor: "#1f2937",
+          clusterBkg: "#f8fafc",
+          clusterBorder: "#cbd5e1"
+        }
+      });
+    </script>
+  </body>
+</html>
