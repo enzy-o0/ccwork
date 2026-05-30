@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-background: hsl(0 0% 94%);
@@ -8,6 +8,19 @@
   --color-muted-foreground: hsl(0 0% 42%);
   --color-border: hsl(0 0% 88%);
   --color-destructive: hsl(0 84% 60%);
+
+  --color-surface: hsl(0 0% 94%);
+  --color-surface-container-lowest: hsl(0 0% 100%);
+  --color-surface-container-low: hsl(0 0% 90%);
+  --color-surface-container: hsl(0 0% 88%);
+  --color-surface-container-high: hsl(0 0% 90%);
+  --color-surface-container-highest: hsl(0 0% 88%);
+  --color-on-surface: hsl(220 35% 14%);
+  --color-on-surface-variant: hsl(0 0% 42%);
+  --color-tertiary: hsl(220 35% 14%);
+  --color-tertiary-container: hsl(220 35% 24%);
+  --color-on-tertiary: hsl(0 0% 100%);
+  --color-outline-variant: hsl(0 0% 88%);
 
   --font-sans: 'Pretendard Variable', system-ui, sans-serif;
   --font-display: 'Boogaloo', sans-serif;
@@ -25,5 +38,11 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     margin: 0;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
   }
 }

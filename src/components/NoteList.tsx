@@ -10,20 +10,16 @@ export function NoteList({ selectedNoteId, onSelect }: NoteListProps) {
   const { notes, loading, deleteNote } = useNotes();
 
   if (loading) {
-    return (
-      <p className="text-sm text-muted-foreground text-center py-8">로딩 중...</p>
-    );
+    return <p className="py-8 text-center text-sm text-muted-foreground">로딩 중...</p>;
   }
 
   if (notes.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground text-center py-8">노트가 없습니다</p>
-    );
+    return <p className="py-8 text-center text-sm text-muted-foreground">노트가 없습니다</p>;
   }
 
   return (
-    <>
-      <p className="text-xs font-semibold tracking-widest uppercase text-muted-foreground px-1 pb-1">
+    <div className="space-y-2">
+      <p className="px-1 pb-1 text-xs font-semibold uppercase text-muted-foreground">
         노트 {notes.length}개
       </p>
       {notes.map((note) => (
@@ -35,6 +31,6 @@ export function NoteList({ selectedNoteId, onSelect }: NoteListProps) {
           onDelete={deleteNote}
         />
       ))}
-    </>
+    </div>
   );
 }

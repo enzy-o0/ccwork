@@ -5,7 +5,7 @@ import * as api from '../api/notes';
 interface NotesContextType {
   notes: Note[];
   loading: boolean;
-  createNote: (title: string, content: string) => Promise<void>;
+  createNote: (title: string, content: string, tags?: string[]) => Promise<void>;
   updateNote: (id: string, updates: Partial<Note>) => Promise<void>;
   deleteNote: (id: string) => Promise<void>;
 }
@@ -19,13 +19,15 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     api
       .fetchNotes()
-      .then(setNotes)
+      .then((loadedNotes) =>
+        setNotes(loadedNotes.map((note) => ({ ...note, tags: note.tags ?? [] }))),
+      )
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  const createNote = async (title: string, content: string) => {
-    const newNote = await api.createNote({ title, content });
+  const createNote = async (title: string, content: string, tags: string[] = []) => {
+    const newNote = await api.createNote({ title, content, tags });
     setNotes((prev) => [...prev, newNote]);
   };
 
